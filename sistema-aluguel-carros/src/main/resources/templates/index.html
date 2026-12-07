@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Início • Locadora de Automóveis</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}"/>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/">Locadora de Automóveis</a>
+            <nav class="nav-links">
+                <a class="active" href="/">Início</a>
+                <a href="/clientes">Clientes</a>
+                <a href="/veiculos">Veículos</a>
+                <a href="/agentes">Agentes</a>
+                <a href="/pedidos">Pedidos</a>
+                <a href="/contratos">Contratos</a>
+                <a href="/creditos">Crédito</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>Sistema de Aluguel de Automóveis</h1>
+            <p>Escolha um módulo para gerenciar cadastros, frota, pedidos e contratos.</p>
+        </div>
+
+        <section class="cards-grid">
+            <div class="card module-card">
+                <h2>Clientes</h2>
+                <p>Cadastre clientes, edite dados pessoais e gerencie até 3 vínculos e rendimentos.</p>
+                <div class="form-actions">
+                    <a href="/clientes" class="btn btn-primary">Acessar Clientes</a>
+                    <a href="/clientes/novo" class="btn btn-secondary">+ Novo Cliente</a>
+                </div>
+            </div>
+
+            <div class="card module-card">
+                <h2>Veículos</h2>
+                <p>Gerencie a frota, valores de diária e status de disponibilidade dos automóveis.</p>
+                <div class="form-actions">
+                    <a href="/veiculos" class="btn btn-primary">Acessar Veículos</a>
+                </div>
+            </div>
+
+            <div class="card module-card">
+                <h2>Pedidos de Aluguel</h2>
+                <p>Abra solicitações de locação, confira a análise de renda e aprove ou rejeite pedidos.</p>
+                <div class="form-actions">
+                    <a href="/pedidos" class="btn btn-primary">Acessar Pedidos</a>
+                </div>
+            </div>
+
+            <div class="card module-card">
+                <h2>Contratos</h2>
+                <p>Acompanhe contratos ativos emitidos na aprovação e encerre locações concluídas.</p>
+                <div class="form-actions">
+                    <a href="/contratos" class="btn btn-primary">Acessar Contratos</a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

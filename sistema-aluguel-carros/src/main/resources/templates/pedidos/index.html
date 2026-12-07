@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Pedidos de Aluguel • Locadora</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}"/>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/">Locadora de Automóveis</a>
+            <nav class="nav-links">
+                <a href="/">Início</a>
+                <a href="/clientes">Clientes</a>
+                <a href="/veiculos">Veículos</a>
+                <a href="/agentes">Agentes</a>
+                <a class="active" href="/pedidos">Pedidos</a>
+                <a href="/contratos">Contratos</a>
+                <a href="/creditos">Crédito</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>Pedidos de Aluguel</h1>
+            <p>Solicite reservas, confira a análise de renda e registre a avaliação por um agente.</p>
+        </div>
+
+        <div th:if="${mensagemSucesso}" class="alert alert-success" th:text="${mensagemSucesso}"></div>
+        <div th:if="${mensagemErro}" class="alert alert-error" th:text="${mensagemErro}"></div>
+
+        <section class="card">
+            <h2>Novo Pedido</h2>
+            <form th:action="@{/pedidos}" th:object="${novoPedido}" method="post">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="clienteId">Cliente *</label>
+                        <select id="clienteId" th:field="*{clienteId}" required>
+                            <option value="">Selecione um cliente</option>
+                            <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nome}"></option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="veiculoId">Veículo Disponível *</label>
+                        <select id="veiculoId" th:field="*{veiculoId}" required>
+                            <option value="">Selecione um veículo</option>
+                            <option th:each="v : ${veiculosDisponiveis}"
+                                    th:value="${v.id}"
+                                    th:text="${v.modelo + ' - ' + v.placa + ' (R$ ' + v.valorDiaria + '/dia)'}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="dataInicio">Data Início *</label>
+                        <input id="dataInicio" type="date" th:field="*{dataInicio}" required/>
+                    </div>
+
+                    <div class="field">
+                        <label for="dataFim">Data Fim *</label>
+                        <input id="dataFim" type="date" th:field="*{dataFim}" required/>
+                    </div>
+
+                    <div class="field">
+                        <label for="valorDiaria">Valor da Diária (R$) (opcional)</label>
+                        <input id="valorDiaria" type="number" step="0.01" th:field="*{valorDiaria}" placeholder="Usa a diária do veículo"/>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Criar Pedido</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Lista de Pedidos</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Carro</th>
+                            <th>Período</th>
+                            <th>Total</th>
+                            <th>Renda ref.</th>
+                            <th>Status</th>
+                            <th>Avaliação / Agente</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(pedidos)}">
+                            <td colspan="8" class="empty-row">Nenhum pedido cadastrado até o momento.</td>
+                        </tr>
+                        <tr th:each="p : ${pedidos}">
+                            <td>
+                                <strong th:text="${p.clienteNome}"></strong><br/>
+                                <small class="text-muted" th:if="${p.dataCriacao != null}"
+                                       th:text="${'Criado: ' + p.dataCriacao}"></small>
+                            </td>
+                            <td th:text="${p.modeloCarro}"></td>
+                            <td th:text="${p.dataInicio + ' até ' + p.dataFim}"></td>
+                            <td th:text="${'R$ ' + p.valorTotal}"></td>
+                            <td th:text="${'R$ ' + p.rendaMensalConsiderada}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${'badge-' + #strings.toLowerCase(p.status.name())}"
+                                      th:text="${p.status}"></span>
+                            </td>
+                            <td>
+                                <div th:text="${p.observacaoAnalise}"></div>
+                                <small class="text-muted" th:if="${p.agenteNome != null}"
+                                       th:text="${'Agente: ' + p.agenteNome + (p.dataAnalise != null ? ' (' + p.dataAnalise + ')' : '')}"></small>
+                            </td>
+                            <td>
+                                <div class="actions-inline" th:if="${p.status.name() == 'PENDENTE'}">
+                                    <form th:action="@{/pedidos/{id}/aprovar(id=${p.id})}" method="post">
+                                        <select name="agenteId" required>
+                                            <option value="">Agente...</option>
+                                            <option th:each="ag : ${agentes}"
+                                                    th:value="${ag.id}"
+                                                    th:text="${ag.nome + ' (' + ag.tipo + ')'}"></option>
+                                        </select>
+                                        <input type="text" name="observacao" placeholder="Justificativa"/>
+                                        <button type="submit" class="btn btn-success btn-sm">Aprovar</button>
+                                    </form>
+                                    <form th:action="@{/pedidos/{id}/rejeitar(id=${p.id})}" method="post">
+                                        <select name="agenteId" required>
+                                            <option value="">Agente...</option>
+                                            <option th:each="ag : ${agentes}"
+                                                    th:value="${ag.id}"
+                                                    th:text="${ag.nome + ' (' + ag.tipo + ')'}"></option>
+                                        </select>
+                                        <input type="text" name="observacao" placeholder="Justificativa"/>
+                                        <button type="submit" class="btn btn-danger btn-sm">Rejeitar</button>
+                                    </form>
+                                    <form th:action="@{/pedidos/{id}/cancelar(id=${p.id})}" method="post">
+                                        <button type="submit" class="btn btn-secondary btn-sm">Cancelar</button>
+                                    </form>
+                                </div>
+                                <span class="text-muted" th:if="${p.status.name() != 'PENDENTE'}">Finalizado</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

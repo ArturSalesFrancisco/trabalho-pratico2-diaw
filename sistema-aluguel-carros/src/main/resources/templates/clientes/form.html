@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Cadastro de Cliente • Locadora de Automóveis</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}"/>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/">Locadora de Automóveis</a>
+            <nav class="nav-links">
+                <a href="/">Início</a>
+                <a class="active" href="/clientes">Clientes</a>
+                <a href="/veiculos">Veículos</a>
+                <a href="/pedidos">Pedidos</a>
+                <a href="/contratos">Contratos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h1 th:text="${cliente.id != null ? 'Editar Cliente' : 'Cadastrar Cliente'}"></h1>
+            <p>Preencha os dados do cliente e informe até 3 fontes de rendimento.</p>
+        </div>
+
+        <div class="alert alert-error" th:if="${erro != null}" th:text="${erro}"></div>
+
+        <section class="card">
+            <form th:action="@{/clientes/salvar}" th:object="${cliente}" method="post">
+                <input type="hidden" th:field="*{id}"/>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="nome">Nome Completo *</label>
+                        <input id="nome" type="text" th:field="*{nome}" required/>
+                    </div>
+                    <div class="field">
+                        <label for="email">E-mail *</label>
+                        <input id="email" type="email" th:field="*{email}" required/>
+                    </div>
+                    <div class="field">
+                        <label for="senha">Senha *</label>
+                        <input id="senha" type="password" th:field="*{senha}" required/>
+                    </div>
+                    <div class="field">
+                        <label for="cpf">CPF *</label>
+                        <input id="cpf" type="text" th:field="*{cpf}" required/>
+                    </div>
+                    <div class="field">
+                        <label for="rg">RG *</label>
+                        <input id="rg" type="text" th:field="*{rg}" required/>
+                    </div>
+                    <div class="field">
+                        <label for="endereco">Endereço *</label>
+                        <input id="endereco" type="text" th:field="*{endereco}" required/>
+                    </div>
+                    <div class="field">
+                        <label for="profissao">Profissão *</label>
+                        <input id="profissao" type="text" th:field="*{profissao}" required/>
+                    </div>
+                </div>
+
+                <hr class="divider"/>
+                <h2>Vínculos Empregatícios e Rendimentos (Até 3)</h2>
+
+                <div class="income-rows">
+                    <div class="form-grid income-row" th:each="i : ${#numbers.sequence(0, 2)}">
+                        <div class="field">
+                            <label th:for="'entidade-' + ${i}" th:text="'Entidade empregadora ' + (${i} + 1)"></label>
+                            <input th:id="'entidade-' + ${i}"
+                                   type="text"
+                                   th:field="*{rendimentos[__${i}__].entidadeEmpregadora}"
+                                   th:placeholder="'Entidade empregadora ' + (${i} + 1)"/>
+                        </div>
+                        <div class="field">
+                            <label th:for="'rendimento-' + ${i}">Rendimento (R$)</label>
+                            <input th:id="'rendimento-' + ${i}"
+                                   type="number"
+                                   step="0.01"
+                                   th:field="*{rendimentos[__${i}__].valorRendimento}"
+                                   placeholder="Rendimento (R$)"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                    <a href="/clientes" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

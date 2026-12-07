@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Agentes • Locadora</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}"/>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/">Locadora de Automóveis</a>
+            <nav class="nav-links">
+                <a href="/">Início</a>
+                <a href="/clientes">Clientes</a>
+                <a href="/veiculos">Veículos</a>
+                <a class="active" href="/agentes">Agentes</a>
+                <a href="/pedidos">Pedidos</a>
+                <a href="/contratos">Contratos</a>
+                <a href="/creditos">Crédito</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>Agentes de Análise</h1>
+            <p>Cadastre empresas e bancos responsáveis pela avaliação financeira dos pedidos.</p>
+        </div>
+
+        <div th:if="${mensagemSucesso}" class="alert alert-success" th:text="${mensagemSucesso}"></div>
+        <div th:if="${mensagemErro}" class="alert alert-error" th:text="${mensagemErro}"></div>
+
+        <section class="card">
+            <h2 th:text="${editando ? 'Editar Agente' : 'Cadastrar Agente'}"></h2>
+            <form th:action="@{/agentes}" th:object="${agenteForm}" method="post">
+                <input type="hidden" th:field="*{id}"/>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="nome">Nome *</label>
+                        <input id="nome" type="text" th:field="*{nome}" placeholder="Ex.: Banco Itaú / Locadora Central" required/>
+                    </div>
+
+                    <div class="field">
+                        <label for="cnpj">CNPJ *</label>
+                        <input id="cnpj" type="text" th:field="*{cnpj}" placeholder="00.000.000/0001-00" required/>
+                    </div>
+
+                    <div class="field">
+                        <label for="tipo">Tipo de Agente *</label>
+                        <select id="tipo" th:field="*{tipo}" required>
+                            <option th:each="t : ${tiposAgente}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="endereco">Endereço *</label>
+                        <input id="endereco" type="text" th:field="*{endereco}" placeholder="Av. Paulista, 1000" required/>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" th:text="${editando ? 'Atualizar Agente' : 'Salvar Agente'}"></button>
+                    <a th:if="${editando}" href="/agentes" class="btn btn-secondary">Cancelar Edição</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Agentes Cadastrados</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Tipo</th>
+                            <th>CNPJ</th>
+                            <th>Endereço</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(agentes)}">
+                            <td colspan="5" class="empty-row">Nenhum agente cadastrado até o momento.</td>
+                        </tr>
+                        <tr th:each="ag : ${agentes}">
+                            <td><strong th:text="${ag.nome}"></strong></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ag.tipo.name() == 'BANCO' ? 'badge-aprovado' : 'badge-pendente'}"
+                                      th:text="${ag.tipo}"></span>
+                            </td>
+                            <td th:text="${ag.cnpj}"></td>
+                            <td th:text="${ag.endereco}"></td>
+                            <td>
+                                <div class="actions-inline">
+                                    <a th:href="@{/agentes/{id}/editar(id=${ag.id})}" class="btn btn-secondary btn-sm">Editar</a>
+                                    <form th:action="@{/agentes/{id}/excluir(id=${ag.id})}" method="post">
+                                        <button type="submit" class="btn btn-danger btn-sm"
+                                                onclick="return confirm('Excluir agente?')">Excluir</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

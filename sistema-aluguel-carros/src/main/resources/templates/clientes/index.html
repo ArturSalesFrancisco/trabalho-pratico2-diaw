@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Clientes • Locadora de Automóveis</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}"/>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/">Locadora de Automóveis</a>
+            <nav class="nav-links">
+                <a href="/">Início</a>
+                <a class="active" href="/clientes">Clientes</a>
+                <a href="/veiculos">Veículos</a>
+                <a href="/agentes">Agentes</a>
+                <a href="/pedidos">Pedidos</a>
+                <a href="/contratos">Contratos</a>
+                <a href="/creditos">Crédito</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header page-actions">
+            <div>
+                <h1>Clientes Cadastrados</h1>
+                <p>Visualize clientes e seus vínculos empregatícios / rendimentos cadastrados.</p>
+            </div>
+            <a href="/clientes/novo" class="btn btn-primary">+ Novo Cliente</a>
+        </div>
+
+        <section class="card">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>CPF</th>
+                        <th>Profissão</th>
+                        <th>Vínculos / Rendimentos (máx. 3)</th>
+                        <th>Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(clientes)}">
+                        <td colspan="5" class="empty-row">Nenhum cliente cadastrado.</td>
+                    </tr>
+                    <tr th:each="c : ${clientes}">
+                        <td>
+                            <strong th:text="${c.nome}"></strong><br/>
+                            <small class="text-muted" th:text="${c.email}"></small>
+                        </td>
+                        <td th:text="${c.cpf}"></td>
+                        <td th:text="${c.profissao}"></td>
+                        <td>
+                            <ul class="list-clean" th:if="${c.rendimentos != null and !#lists.isEmpty(c.rendimentos)}">
+                                <li th:each="r : ${c.rendimentos}">
+                                    <span th:text="${r.entidadeEmpregadora}"></span> —
+                                    R$ <span th:text="${#numbers.formatDecimal(r.valorRendimento, 1, 'POINT', 2, 'COMMA')}"></span>
+                                </li>
+                            </ul>
+                            <span class="text-muted" th:if="${c.rendimentos == null or #lists.isEmpty(c.rendimentos)}">Sem vínculos</span>
+                        </td>
+                        <td>
+                            <div class="actions-inline">
+                                <a th:href="@{/clientes/{id}/editar(id=${c.id})}" class="btn btn-secondary btn-sm">Editar</a>
+                                <form th:action="@{/clientes/{id}/excluir(id=${c.id})}" method="post">
+                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Excluir cliente?')">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

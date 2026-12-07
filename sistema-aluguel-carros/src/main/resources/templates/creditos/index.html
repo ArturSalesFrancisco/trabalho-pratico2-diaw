@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Contratos de Crédito • Locadora</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}"/>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/">Locadora de Automóveis</a>
+            <nav class="nav-links">
+                <a href="/">Início</a>
+                <a href="/clientes">Clientes</a>
+                <a href="/veiculos">Veículos</a>
+                <a href="/agentes">Agentes</a>
+                <a href="/pedidos">Pedidos</a>
+                <a href="/contratos">Contratos</a>
+                <a class="active" href="/creditos">Crédito</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>Contratos de Crédito</h1>
+            <p>Vincule opcionalmente um contrato de crédito a um pedido de aluguel por meio de um agente do tipo BANCO.</p>
+        </div>
+
+        <div th:if="${mensagemSucesso}" class="alert alert-success" th:text="${mensagemSucesso}"></div>
+        <div th:if="${mensagemErro}" class="alert alert-error" th:text="${mensagemErro}"></div>
+
+        <section class="card">
+            <h2>Novo Contrato de Crédito</h2>
+            <form th:action="@{/creditos}" th:object="${novoCredito}" method="post">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="pedidoId">Pedido de Aluguel *</label>
+                        <select id="pedidoId" th:field="*{pedidoId}" required>
+                            <option value="">Selecione um pedido</option>
+                            <option th:each="p : ${pedidos}"
+                                    th:value="${p.id}"
+                                    th:text="${p.clienteNome + ' — ' + p.modeloCarro + ' (R$ ' + p.valorTotal + ')'}"></option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="bancoId">Banco Responsável *</label>
+                        <select id="bancoId" th:field="*{bancoId}" required>
+                            <option value="">Selecione um banco</option>
+                            <option th:each="b : ${bancos}"
+                                    th:value="${b.id}"
+                                    th:text="${b.nome + ' (' + b.cnpj + ')'}"></option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="valorFinanciado">Valor Financiado (R$) *</label>
+                        <input id="valorFinanciado" type="number" step="0.01" th:field="*{valorFinanciado}" placeholder="Ex.: 1500.00" required/>
+                    </div>
+
+                    <div class="field">
+                        <label for="prazoMeses">Prazo (meses) *</label>
+                        <input id="prazoMeses" type="number" min="1" th:field="*{prazoMeses}" placeholder="Ex.: 6" required/>
+                    </div>
+
+                    <div class="field">
+                        <label for="situacao">Situação Inicial</label>
+                        <select id="situacao" th:field="*{situacao}">
+                            <option th:each="s : ${situacoes}" th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Registrar Crédito</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Contratos de Crédito Registrados</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pedido</th>
+                            <th>Banco</th>
+                            <th>Valor Financiado</th>
+                            <th>Prazo</th>
+                            <th>Situação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(creditos)}">
+                            <td colspan="6" class="empty-row">Nenhum contrato de crédito registrado até o momento.</td>
+                        </tr>
+                        <tr th:each="cr : ${creditos}">
+                            <td>
+                                <strong th:text="${cr.pedidoResumo}"></strong><br/>
+                                <small class="text-muted" th:if="${cr.dataCriacao != null}"
+                                       th:text="${'Criado: ' + cr.dataCriacao}"></small>
+                            </td>
+                            <td th:text="${cr.bancoNome}"></td>
+                            <td th:text="${'R$ ' + cr.valorFinanciado}"></td>
+                            <td th:text="${cr.prazoMeses + ' meses'}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${cr.situacao.name() == 'APROVADO' or cr.situacao.name() == 'QUITADO' ? 'badge-aprovado' : (cr.situacao.name() == 'REPROVADO' ? 'badge-rejeitado' : 'badge-pendente')}"
+                                      th:text="${cr.situacao}"></span>
+                            </td>
+                            <td>
+                                <div class="actions-inline">
+                                    <form th:action="@{/creditos/{id}/situacao(id=${cr.id})}" method="post">
+                                        <select name="situacao">
+                                            <option th:each="s : ${situacoes}"
+                                                    th:value="${s}"
+                                                    th:text="${s}"
+                                                    th:selected="${s == cr.situacao}"></option>
+                                        </select>
+                                        <button type="submit" class="btn btn-secondary btn-sm">Atualizar</button>
+                                    </form>
+                                    <form th:action="@{/creditos/{id}/excluir(id=${cr.id})}" method="post">
+                                        <button type="submit" class="btn btn-danger btn-sm"
+                                                onclick="return confirm('Excluir contrato de crédito?')">Excluir</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

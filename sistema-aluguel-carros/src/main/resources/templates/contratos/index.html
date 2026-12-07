@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contratos de Aluguel • Locadora</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/pedidos">Locadora de Automóveis</a>
+            <nav class="nav-links">
+                <a href="/">Início</a>
+                <a href="/clientes">Clientes</a>
+                <a href="/veiculos">Veículos</a>
+                <a href="/agentes">Agentes</a>
+                <a href="/pedidos">Pedidos</a>
+                <a class="active" href="/contratos">Contratos</a>
+                <a href="/creditos">Crédito</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>Contratos de Aluguel</h1>
+            <p>Acompanhe os contratos gerados e encerre locações para liberar a frota.</p>
+        </div>
+
+        <div th:if="${mensagemSucesso}" class="alert alert-success" th:text="${mensagemSucesso}"></div>
+
+        <section class="card">
+            <h2>Contratos Registrados</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Carro</th>
+                            <th>Período</th>
+                            <th>Emissão</th>
+                            <th>Valor Total</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(contratos)}">
+                            <td colspan="7" class="empty-row">Nenhum contrato gerado até o momento.</td>
+                        </tr>
+                        <tr th:each="ct : ${contratos}">
+                            <td th:text="${ct.clienteNome}"></td>
+                            <td th:text="${ct.modeloCarro}"></td>
+                            <td th:text="${ct.dataInicio + ' até ' + ct.dataFim}"></td>
+                            <td th:text="${ct.dataEmissao}"></td>
+                            <td th:text="${'R$ ' + ct.valorTotal}"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${'badge-' + #strings.toLowerCase(ct.status.name())}"
+                                      th:text="${ct.status}"></span>
+                            </td>
+                            <td>
+                                <form th:if="${ct.status.name() == 'ATIVO'}"
+                                      th:action="@{/contratos/{id}/encerrar(id=${ct.id})}" method="post">
+                                    <button type="submit" class="btn btn-danger btn-sm">Encerrar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
